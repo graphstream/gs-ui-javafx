@@ -282,7 +282,12 @@ class FxTextBox extends TextBox {
 	double padx;
 	double pady;
 	
+	/** First non-empty line, gives the metrics; null if there is no text. */
 	Text text ;
+	/** One entry per line of the text, null for empty lines. */
+	String[] lines ;
+	/** Distance between the baselines of two consecutive lines. */
+	double lineHeight ;
 	Bounds bounds ;
 	
 	public FxTextBox(Font font, Color textColor, Color bgColor, boolean rounded, double padx, double pady) {
@@ -305,9 +310,7 @@ class FxTextBox extends TextBox {
 		if(text != null && text.length() > 0) {
 			if (textData != text || !textData.equals(text)) {
 				this.textData = text ;
-				this.text   = new Text(text);
-				this.text.setBoundsType(TextBoundsType.LOGICAL);
-				this.bounds = this.text.getBoundsInLocal();
+				layoutLines(text);
 			}
 			else {
 				this.textData = null ;
@@ -317,6 +320,56 @@ class FxTextBox extends TextBox {
 		}
 	}
 	
+	/**
+	 * Splits the text in lines ("\n" separated). The baseline of the last line is
+	 * the reference: previous lines are stacked above it, so a single line label is
+	 * laid out exactly as before and the block grows upward.
+	 */
+	private void layoutLines(String text) {
+		String[] lineTexts = text.split("\\r?\\n");
+		this.lines = new String[lineTexts.length];
+		this.text = null;
+		double width = 0;
+
+		for (int i = 0; i < lineTexts.length; i++) {
+			if (!lineTexts[i].isEmpty()) {
+				lines[i] = lineTexts[i];
+				Text t = new Text(lineTexts[i]);
+				t.setBoundsType(TextBoundsType.LOGICAL);
+				width = Math.max(width, t.getBoundsInLocal().getWidth());
+				if (this.text == null)
+					this.text = t;
+			}
+		}
+
+		if (this.text == null) { // Only line breaks.
+			this.lines = null;
+			this.lineHeight = 0;
+			this.bounds = new BoundingBox(0, 0, 0, 0);
+			return;
+		}
+
+		// Lines are drawn with the label font, so they are spaced with its line height.
+		Text withFont = new Text(this.text.getText());
+		withFont.setFont(font);
+		withFont.setBoundsType(TextBoundsType.LOGICAL);
+		this.lineHeight = withFont.getBoundsInLocal().getHeight();
+
+		Bounds first = this.text.getBoundsInLocal();
+		double shift = baselineShift(0);
+		this.bounds = new BoundingBox(first.getMinX(), first.getMinY() - shift, width, first.getHeight() + shift);
+	}
+
+	/** Distance between the baseline of line i and the baseline of the last line. */
+	private double baselineShift(int i) {
+		return (lines.length - 1 - i) * lineHeight;
+	}
+
+	/** Number of lines of the text, 0 if there is no text. */
+	int getLineCount() {
+		return lines == null ? 0 : lines.length;
+	}
+
 	@Override
 	public String getText() {
 		return textData;
@@ -345,7 +398,7 @@ class FxTextBox extends TextBox {
 	@Override
 	public double getAscent() {
 		if ( text != null ) {
-			return text.getBoundsInLocal().getHeight()/2 ;
+			return text.getBoundsInLocal().getHeight()/2 + baselineShift(0) ;
 		}
 		else
 			return 0 ;
@@ -381,7 +434,10 @@ class FxTextBox extends TextBox {
 			g.setStroke(textColor);
 			g.setFill(textColor);
 			g.setFont(font);
-			g.fillText(text.getText(), xLeft, yBottom);
+			for (int i = 0; i < lines.length; i++) {
+				if (lines[i] != null)
+					g.fillText(lines[i], xLeft, yBottom - baselineShift(i));
+			}
 		}
 	}
 }
