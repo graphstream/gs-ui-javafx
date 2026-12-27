@@ -1,6 +1,6 @@
 # GraphStream -- JavaFX Viewer
 
-[![Build Status](https://travis-ci.org/graphstream/gs-ui-javafx.svg?branch=master)](https://travis-ci.org/graphstream/gs-ui-javafx)
+[![CI](https://github.com/graphstream/gs-ui-javafx/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/graphstream/gs-ui-javafx/actions/workflows/ci.yml)
 
 The GraphStream project is a java library that provides an API to model, analyze and visualize graphs and dynamic graphs.
 
