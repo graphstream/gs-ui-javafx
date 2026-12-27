@@ -76,4 +76,12 @@ public class TestIconAndText {
 		assertEquals(5, iat.offx, 1e-9);
 		assertEquals(7, iat.offy, 1e-9);
 	}
+
+	@Test
+	public void testTextPaddingY() {
+		IconAndText iat = iconAndTextFor("text-padding: 2px, 6px;");
+		FxTextBox box = (FxTextBox) iat.text;
+		assertEquals(2, box.padx, 1e-9);
+		assertEquals(6, box.pady, 1e-9);
+	}
 }

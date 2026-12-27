@@ -262,7 +262,7 @@ abstract class TextBox {
 		double padx = camera.getMetrics().lengthToPx(padding, 0);
 		double pady = padx ;
 		if(padding.size() > 1)
-			camera.getMetrics().lengthToPx(padding, 1);
+			pady = camera.getMetrics().lengthToPx(padding, 1);
 		
 		return TextBox.apply(fontName, fontStyle, (int)fontSize.value, textColor, bgColor, rounded, padx, pady);
 	}
