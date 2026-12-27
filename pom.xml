@@ -59,6 +59,7 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<javafx.version>17.0.13</javafx.version>
 	</properties>
 	
 	<licenses>
@@ -290,14 +291,14 @@
     	<dependency>
 			<groupId>org.openjfx</groupId>
 			<artifactId>javafx-swing</artifactId>
-			<version>13</version>
+			<version>${javafx.version}</version>
 			<scope>provided</scope>
 		</dependency>
 		
     	<dependency>
 			<groupId>org.openjfx</groupId> 			
     		<artifactId>javafx-fxml</artifactId> 		
-			<version>13</version> 		
+			<version>${javafx.version}</version> 		
 	   	</dependency>
 
 	</dependencies>

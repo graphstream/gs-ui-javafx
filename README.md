@@ -18,7 +18,7 @@ We are interested in any suggestion to improve this renderer, and your use cases
 
 ## Install UI
 
-**Requirements:** GraphStream 2.1 and later require **Java 11** or newer. Version 2.0 still runs on Java 8.
+**Requirements:** GraphStream 2.1 and later require **Java 11** or newer. The JavaFX viewer uses **JavaFX 17** (it runs natively on Apple Silicon). Version 2.0 still runs on Java 8 with JavaFX 13.
 
 `gs-ui-javafx` is a plugin to the  `gs-core` main project. 
 
