@@ -36,7 +36,7 @@ import javafx.scene.text.Font;
  * the CI, which provides a virtual display) they fail instead, so that they
  * cannot be skipped silently.
  */
-final class FxToolkit {
+public final class FxToolkit {
 
 	private static Throwable failure;
 	private static boolean tried;
@@ -44,7 +44,7 @@ final class FxToolkit {
 	private FxToolkit() {
 	}
 
-	static synchronized void assumeStarted() {
+	public static synchronized void assumeStarted() {
 		if (!tried) {
 			tried = true;
 			try {

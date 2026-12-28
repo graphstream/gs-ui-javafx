@@ -42,6 +42,7 @@ import org.graphstream.ui.view.View;
 import org.graphstream.ui.view.Viewer;
 
 import javafx.animation.KeyFrame;
+import javafx.application.Platform;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
 
@@ -208,17 +209,23 @@ public class FxViewer extends Viewer {
 		//timer.setRepeats(true);
 		//timer.start();
 		timeline.setCycleCount(Timeline.INDEFINITE);
-		
-		String debugModule = System.getProperty("org.graphstream.debug");
-		new Thread(() -> {
-			if (debugModule != null && !debugModule.isEmpty()) {
-		    	// if debug is enable, add a delay to allow time for the interface to be created (some compilation require that) 
-				System.out.println("-- Debug Mode");
-				try { Thread.sleep(1000); } catch (InterruptedException e) { e.printStackTrace(); } 
+		startTimeline();
+	}
+
+	/**
+	 * Start the timeline on the JavaFX thread. It was started from a new thread,
+	 * which raced with the start of the toolkit ("pulseTimer is null").
+	 */
+	protected void startTimeline() {
+		if (Platform.isFxApplicationThread()) {
+			timeline.play();
+		} else {
+			try {
+				Platform.runLater(timeline::play);
+			} catch (IllegalStateException toolkitNotStarted) {
+				Platform.startup(timeline::play);
 			}
-			
-	    	timeline.play();
-	    }).start();
+		}
 	}
 
 	/**
