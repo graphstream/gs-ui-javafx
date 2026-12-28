@@ -86,7 +86,7 @@ public class FillableLine {
   	  	if( style.getFillMode() == StyleConstants.FillMode.DYN_PLAIN && element != null ) {
   	  		
 	  	  	if ( element.getAttribute( "ui.color" ) instanceof Number ) {
-  	  			theFillPercent = (float)((Number)element.getAttribute( "ui.color" ));
+  	  			theFillPercent = ((Number)element.getAttribute( "ui.color" )).floatValue();
   	  			theFillColor = ShapePaint.interpolateColor( style.getFillColors(), theFillPercent ) ;
   	  		}
   	  		else if ( element.getAttribute( "ui.color" ) instanceof Color ) {

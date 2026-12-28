@@ -87,8 +87,8 @@ public abstract class IconAndText {
 		if ( padd.size() > 1 )
 			pady = camera.getMetrics().lengthToPx(padd, 1);
 		double offx = camera.getMetrics().lengthToPx(off, 0);
-		double offy = padx;
-		if ( padd.size() > 1 )
+		double offy = offx;
+		if ( off.size() > 1 )
 			offy = camera.getMetrics().lengthToPx(off, 1);
 		
 		if( style.getIconMode() != IconMode.NONE ) {
@@ -262,7 +262,7 @@ abstract class TextBox {
 		double padx = camera.getMetrics().lengthToPx(padding, 0);
 		double pady = padx ;
 		if(padding.size() > 1)
-			camera.getMetrics().lengthToPx(padding, 1);
+			pady = camera.getMetrics().lengthToPx(padding, 1);
 		
 		return TextBox.apply(fontName, fontStyle, (int)fontSize.value, textColor, bgColor, rounded, padx, pady);
 	}

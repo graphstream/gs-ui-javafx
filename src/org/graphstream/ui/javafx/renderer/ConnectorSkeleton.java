@@ -106,13 +106,28 @@ public class ConnectorSkeleton extends Skeleton implements AttributeUtils, org.g
 	}
 	
 	public void setPoly(Object aSetOfPoints) {
-		if (!kind.equals(EdgeShapeKind.POLYLINE)) {
+		Point3[] thePoints = getPoints(aSetOfPoints);
+
+		// The skeleton is kept between frames: replace the points when the
+		// "ui.points" attribute changed, not only the first time.
+		if (!kind.equals(EdgeShapeKind.POLYLINE) || !hasPoints(thePoints)) {
 			kind = EdgeShapeKind.POLYLINE ;
-			Point3[] thePoints = getPoints(aSetOfPoints);
 			points = new EdgePoints(thePoints.length);
 			points.copy(thePoints);
 			lengths = null ;
 		}
+	}
+
+	private boolean hasPoints(Point3[] thePoints) {
+		if (points.size() != thePoints.length)
+			return false;
+
+		for (int i = 0; i < thePoints.length; i++) {
+			if (!points.get(i).equals(thePoints[i]))
+				return false;
+		}
+
+		return true;
 	}
 	
 	public void setPoly(Point3[] aSetOfPoints) {
