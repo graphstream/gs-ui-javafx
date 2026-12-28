@@ -25,6 +25,7 @@
 package org.graphstream.ui.javafx.renderer.shape.javafx;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.graphstream.ui.graphicGraph.GraphicGraph;
@@ -81,5 +82,26 @@ public class TestTextBoxSetText {
 		box.setText("A much wider label", null);
 		assertEquals("A much wider label", box.getText());
 		assertTrue(box.getWidth() > narrow);
+	}
+
+	/** Removing the label (null or empty text) clears the box. */
+	@Test
+	public void testClearText() {
+		FxTextBox box = box();
+		box.setText("Hello", null);
+		box.setText(null, null);
+		assertNull(box.getText());
+		assertEquals(0, box.getWidth(), 1e-9);
+		assertEquals(0, box.getAscent(), 1e-9);
+		assertEquals(0, box.getDescent(), 1e-9);
+
+		box.setText("Hello", null);
+		box.setText("", null);
+		assertNull(box.getText());
+		assertEquals(0, box.getWidth(), 1e-9);
+
+		box.setText("Back", null);
+		assertEquals("Back", box.getText());
+		assertTrue(box.getWidth() > 0);
 	}
 }
