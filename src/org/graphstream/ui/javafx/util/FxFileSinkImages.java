@@ -81,7 +81,17 @@ public class FxFileSinkImages extends FileSinkImages {
 		return renderer.getCamera();
 	}
 
+	/**
+	 * The image is created by begin(), writeAll() or a change of resolution or
+	 * output type: create it if an image is requested before any of these.
+	 */
+	private void ensureImage() {
+		if (image == null || canvas == null)
+			initImage();
+	}
+
 	@Override protected void render() {
+		ensureImage();
 		//
 		// Rendering cannot be done outside the JavaFX thread. Wait for it with a
 		// FutureTask: unlike wait()/notify(), the end of the rendering cannot be
@@ -118,6 +128,7 @@ public class FxFileSinkImages extends FileSinkImages {
 	}
 
 	@Override protected BufferedImage getRenderedImage() {
+		ensureImage();
 		
 		return SwingFXUtils.fromFXImage(image, null);
 	}
@@ -133,6 +144,7 @@ public class FxFileSinkImages extends FileSinkImages {
 	}
 
 	@Override protected void clearImage(int color) {
+		ensureImage();
 		PixelWriter pixelWriter = image.getPixelWriter();
 
 		for (int x = 0; x < image.getWidth(); x++)
