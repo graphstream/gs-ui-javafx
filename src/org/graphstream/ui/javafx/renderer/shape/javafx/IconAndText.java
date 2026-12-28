@@ -307,15 +307,18 @@ class FxTextBox extends TextBox {
 	/** Changes the text and compute its bounds. This method tries to avoid recomputing bounds
 	 *  if the text does not really changed. */
 	public void setText(String text, Backend backend) {
-		if(text != null && text.length() > 0) {
-			if (textData != text || !textData.equals(text)) {
+		if (text == null || text.isEmpty()) {
+			// No label (any more).
+			this.textData = null ;
+			this.text = null ;
+			this.lines = null ;
+			this.lineHeight = 0 ;
+			this.bounds = new BoundingBox(0, 0, 0, 0);
+		}
+		else {
+			if (!text.equals(textData)) {
 				this.textData = text ;
 				layoutLines(text);
-			}
-			else {
-				this.textData = null ;
-				this.text = null ;
-				this.bounds = new BoundingBox(0, 0, 0, 0);
 			}
 		}
 	}
@@ -334,8 +337,7 @@ class FxTextBox extends TextBox {
 		for (int i = 0; i < lineTexts.length; i++) {
 			if (!lineTexts[i].isEmpty()) {
 				lines[i] = lineTexts[i];
-				Text t = new Text(lineTexts[i]);
-				t.setBoundsType(TextBoundsType.LOGICAL);
+				Text t = measure(lineTexts[i]);
 				width = Math.max(width, t.getBoundsInLocal().getWidth());
 				if (this.text == null)
 					this.text = t;
@@ -349,15 +351,25 @@ class FxTextBox extends TextBox {
 			return;
 		}
 
-		// Lines are drawn with the label font, so they are spaced with its line height.
-		Text withFont = new Text(this.text.getText());
-		withFont.setFont(font);
-		withFont.setBoundsType(TextBoundsType.LOGICAL);
-		this.lineHeight = withFont.getBoundsInLocal().getHeight();
+		// Baseline to baseline distance: the logical height of the last line has no
+		// line gap, so it is the difference between two lines and one line.
+		this.lineHeight = measure("X\nX").getBoundsInLocal().getHeight()
+				- measure("X").getBoundsInLocal().getHeight();
 
 		Bounds first = this.text.getBoundsInLocal();
 		double shift = baselineShift(0);
 		this.bounds = new BoundingBox(first.getMinX(), first.getMinY() - shift, width, first.getHeight() + shift);
+	}
+
+	/**
+	 * A text node with the font used to draw the label, to get its metrics. Its
+	 * origin is the baseline, so the logical bounds go from -ascent to descent.
+	 */
+	private Text measure(String s) {
+		Text t = new Text(s);
+		t.setFont(font);
+		t.setBoundsType(TextBoundsType.LOGICAL);
+		return t;
 	}
 
 	/** Distance between the baseline of line i and the baseline of the last line. */
@@ -389,16 +401,11 @@ class FxTextBox extends TextBox {
 			return 0 ;
 	}
 	
-	/**
-	 *  The logical bounds are based on font metrics information. 
-	 *  The width is based on the glyph advances and the height on the ascent, descent, and line gap.
-	 *  Except for the last line which does not include the line gap. 
-	 * @return
-	 */
+	/** Ascent of the whole text block, above the baseline of its last line. */
 	@Override
 	public double getAscent() {
 		if ( text != null ) {
-			return text.getBoundsInLocal().getHeight()/2 + baselineShift(0) ;
+			return -text.getBoundsInLocal().getMinY() + baselineShift(0) ;
 		}
 		else
 			return 0 ;
@@ -407,7 +414,7 @@ class FxTextBox extends TextBox {
 	@Override
 	public double getDescent() {
 		if ( text != null ) {
-			return (text.getBoundsInLocal().getHeight()/3) ;
+			return text.getBoundsInLocal().getMaxY() ;
 		}
 		else
 			return 0 ;

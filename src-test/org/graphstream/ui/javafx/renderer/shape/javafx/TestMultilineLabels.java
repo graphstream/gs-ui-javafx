@@ -35,7 +35,6 @@ import org.graphstream.ui.graphicGraph.GraphicGraph;
 import org.graphstream.ui.graphicGraph.GraphicNode;
 import org.graphstream.ui.javafx.BackendJ2D;
 import org.graphstream.ui.view.camera.DefaultCamera2D;
-import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -60,14 +59,7 @@ public class TestMultilineLabels {
 	/** Fonts can only be created once the JavaFX toolkit is running. */
 	@BeforeClass
 	public static void startToolkit() {
-		try {
-			Platform.startup(() -> {
-			});
-		} catch (IllegalStateException alreadyStarted) {
-			// Started by another test.
-		} catch (RuntimeException | UnsatisfiedLinkError noDisplay) {
-			Assume.assumeNoException("JavaFX toolkit unavailable (no display?)", noDisplay);
-		}
+		FxToolkit.assumeStarted();
 	}
 
 	private IconAndText labelFor(String label) {
@@ -83,33 +75,42 @@ public class TestMultilineLabels {
 		return (FxTextBox) labelFor(label).text;
 	}
 
-	private static Text text(String s) {
+	/** Text node with the font of the labels used in these tests. */
+	private Text text(String s) {
 		Text t = new Text(s);
+		t.setFont(boxFor("X").font);
 		t.setBoundsType(TextBoundsType.LOGICAL);
 		return t;
+	}
+
+	private static double ascent(Text t) {
+		return -t.getBoundsInLocal().getMinY();
+	}
+
+	private static double descent(Text t) {
+		return t.getBoundsInLocal().getMaxY();
 	}
 
 	@Test
 	public void testSingleLineIsUnchanged() {
 		FxTextBox box = boxFor("Hello");
 		Text ref = text("Hello");
-		double h = ref.getBoundsInLocal().getHeight();
 		assertEquals(1, box.getLineCount());
-		assertEquals(h / 2, box.getAscent(), EPS);
-		assertEquals(h / 3, box.getDescent(), EPS);
+		assertEquals(ascent(ref), box.getAscent(), EPS);
+		assertEquals(descent(ref), box.getDescent(), EPS);
 		assertEquals(ref.getBoundsInLocal().getWidth(), box.getWidth(), EPS);
-		assertEquals(h, box.getHeight(), EPS);
+		assertEquals(ref.getBoundsInLocal().getHeight(), box.getHeight(), EPS);
 	}
 
 	@Test
 	public void testTwoLines() {
 		FxTextBox box = boxFor("A\nA much wider line");
-		double h = text("A").getBoundsInLocal().getHeight();
+		Text a = text("A");
 
 		assertEquals("A\nA much wider line", box.getText());
 		assertEquals(2, box.getLineCount());
-		assertEquals(h / 2 + box.lineHeight, box.getAscent(), EPS);
-		assertEquals(h / 3, box.getDescent(), EPS);
+		assertEquals(ascent(a) + box.lineHeight, box.getAscent(), EPS);
+		assertEquals(descent(a), box.getDescent(), EPS);
 		assertEquals(text("A much wider line").getBoundsInLocal().getWidth(), box.getWidth(), EPS);
 	}
 
@@ -121,7 +122,9 @@ public class TestMultilineLabels {
 		GraphicNode node = (GraphicNode) graph.addNode("A");
 		IconAndText iat = IconAndText.apply(node.getStyle(), new DefaultCamera2D(graph), node);
 		iat.setText(null, "A\nB");
-		assertTrue(((FxTextBox) iat.text).lineHeight >= 40);
+		FxTextBox box = (FxTextBox) iat.text;
+		assertTrue(box.lineHeight >= 40);
+		assertTrue(box.lineHeight >= box.text.getBoundsInLocal().getHeight());
 	}
 
 	@Test
@@ -134,7 +137,7 @@ public class TestMultilineLabels {
 	public void testEmptyLinesAreKept() {
 		FxTextBox box = boxFor("A\n\nB");
 		assertEquals(3, box.getLineCount());
-		assertEquals(box.text.getBoundsInLocal().getHeight() / 2 + 2 * box.lineHeight, box.getAscent(), EPS);
+		assertEquals(ascent(box.text) + 2 * box.lineHeight, box.getAscent(), EPS);
 	}
 
 	@Test
