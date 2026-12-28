@@ -34,7 +34,6 @@ import org.graphstream.ui.graphicGraph.GraphicGraph;
 import org.graphstream.ui.graphicGraph.GraphicNode;
 import org.graphstream.ui.javafx.BackendJ2D;
 import org.graphstream.ui.view.camera.DefaultCamera2D;
-import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -54,14 +53,7 @@ public class TestLabelMetrics {
 	/** Fonts can only be created once the JavaFX toolkit is running. */
 	@BeforeClass
 	public static void startToolkit() {
-		try {
-			Platform.startup(() -> {
-			});
-		} catch (IllegalStateException alreadyStarted) {
-			// Started by another test.
-		} catch (RuntimeException | UnsatisfiedLinkError noDisplay) {
-			Assume.assumeNoException("JavaFX toolkit unavailable (no display?)", noDisplay);
-		}
+		FxToolkit.assumeStarted();
 	}
 
 	private FxTextBox boxFor(String style, String label) {
