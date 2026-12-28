@@ -48,6 +48,8 @@ import org.graphstream.ui.javafx.FxGraphRenderer;
 import org.graphstream.ui.view.camera.Camera;
 
 import java.awt.image.BufferedImage;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 /**
  * {@link FileSinkImages} implementation for JavaFX.
@@ -79,33 +81,54 @@ public class FxFileSinkImages extends FileSinkImages {
 		return renderer.getCamera();
 	}
 
+	/**
+	 * The image is created by begin(), writeAll() or a change of resolution or
+	 * output type: create it if an image is requested before any of these.
+	 */
+	private void ensureImage() {
+		if (image == null || canvas == null)
+			initImage();
+	}
+
 	@Override protected void render() {
+		ensureImage();
 		//
-		// Rendering cannot be done outside the JavaFX thread.
+		// Rendering cannot be done outside the JavaFX thread. Wait for it with a
+		// FutureTask: unlike wait()/notify(), the end of the rendering cannot be
+		// missed if it happens before we start waiting, and an exception thrown
+		// while rendering is reported here instead of blocking forever.
 		//
-		Platform.runLater(() -> {
+		FutureTask<Void> rendering = new FutureTask<>(() -> {
 			GraphicsContext graphicsContext = canvas.getGraphicsContext2D();
 			renderer.render(graphicsContext, 0, 0, resolution.getWidth(), resolution.getHeight());
 
 			SnapshotParameters sp = new SnapshotParameters();
-		    sp.setFill(Color.TRANSPARENT);
+			sp.setFill(Color.TRANSPARENT);
 			canvas.snapshot(sp, image);
-			
-			synchronized (FxFileSinkImages.this) {
-				FxFileSinkImages.this.notify();
-			}
+			return null;
 		});
 
+		if (Platform.isFxApplicationThread())
+			rendering.run();
+		else
+			Platform.runLater(rendering);
+
 		try {
-			synchronized (this) {
-				this.wait();
-			}
-		} catch(InterruptedException e) {
-			e.printStackTrace();
+			rendering.get();
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (ExecutionException e) {
+			Throwable cause = e.getCause();
+			if (cause instanceof RuntimeException)
+				throw (RuntimeException) cause;
+			if (cause instanceof Error)
+				throw (Error) cause;
+			throw new RuntimeException("Cannot render the image", cause);
 		}
 	}
 
 	@Override protected BufferedImage getRenderedImage() {
+		ensureImage();
 		
 		return SwingFXUtils.fromFXImage(image, null);
 	}
@@ -121,6 +144,7 @@ public class FxFileSinkImages extends FileSinkImages {
 	}
 
 	@Override protected void clearImage(int color) {
+		ensureImage();
 		PixelWriter pixelWriter = image.getPixelWriter();
 
 		for (int x = 0; x < image.getWidth(); x++)
