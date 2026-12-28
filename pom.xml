@@ -210,7 +210,10 @@
 					</excludes>
 				    <forkCount>3</forkCount>
 					<reuseForks>true</reuseForks>
-					<argLine>-Xmx1024m</argLine>
+					<!-- One JavaFX native library cache per fork: forks extracting the
+					     libraries into the same shared cache at the same time made
+					     the toolkit fail to start in some of them. -->
+					<argLine>-Xmx1024m -Djavafx.cachedir=${project.build.directory}/javafx-cache-${surefire.forkNumber}</argLine>
 				</configuration>
 				<version>3.0.0-M2</version>
 			</plugin>
