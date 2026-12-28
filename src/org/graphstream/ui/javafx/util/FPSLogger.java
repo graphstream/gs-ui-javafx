@@ -32,7 +32,9 @@
 package org.graphstream.ui.javafx.util;
 
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 /** Very simple logger for Frame-Per-Second measurements.
  */
@@ -64,7 +66,7 @@ public class FPSLogger {
 				
         if(out == null) {
             try {
-				out = new PrintStream(fileName);
+				out = new PrintStream(new FileOutputStream(fileName), false, StandardCharsets.UTF_8);
 			}
             catch (FileNotFoundException e) {	e.printStackTrace();	}
             out.println("# Each line is a frame.");
