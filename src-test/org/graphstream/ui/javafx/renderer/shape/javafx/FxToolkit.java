@@ -32,6 +32,9 @@ import javafx.scene.text.Font;
 /**
  * Tests that need the JavaFX toolkit (fonts, canvas) call {@link #assumeStarted()}
  * first: they are skipped when the toolkit cannot run, e.g. without a display.
+ * When the environment variable {@code GS_REQUIRE_JAVAFX} is {@code true} (on
+ * the CI, which provides a virtual display) they fail instead, so that they
+ * cannot be skipped silently.
  */
 final class FxToolkit {
 
@@ -59,7 +62,13 @@ final class FxToolkit {
 					failure = t;
 				}
 			}
+			if (failure != null) {
+				System.err.println("JavaFX toolkit unavailable, tests needing it are skipped:");
+				failure.printStackTrace();
+			}
 		}
+		if (failure != null && "true".equals(System.getenv("GS_REQUIRE_JAVAFX")))
+			throw new AssertionError("JavaFX toolkit required (GS_REQUIRE_JAVAFX=true) but unavailable", failure);
 		Assume.assumeNoException("JavaFX toolkit unavailable (no display?)", failure);
 	}
 }

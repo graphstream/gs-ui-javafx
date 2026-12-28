@@ -21,5 +21,8 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - name: Build and test
-        # xvfb-run provides a virtual display so tests can start the JavaFX toolkit.
+        # xvfb-run provides a virtual display so tests can start the JavaFX toolkit;
+        # GS_REQUIRE_JAVAFX makes those tests fail instead of being skipped without it.
+        env:
+          GS_REQUIRE_JAVAFX: "true"
         run: xvfb-run -a mvn -B -Dgpg.skip -Djava.awt.headless=true verify
