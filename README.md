@@ -18,6 +18,8 @@ We are interested in any suggestion to improve this renderer, and your use cases
 
 ## Install UI
 
+**Requirements:** GraphStream 2.1 and later require **Java 11** or newer. Version 2.0 still runs on Java 8.
+
 `gs-ui-javafx` is a plugin to the  `gs-core` main project. 
 
 The release comes with a pre-packaged jar file named `gs-ui-javafx.jar` that contains the GraphStream viewer classes. It depends on the root project `gs-core`. To start using GraphStream with a viewer, simply put `gs-core.jar` and `gs-ui-javafx.jar` in your class path. You can download GraphStream on the github releases pages:
