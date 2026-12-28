@@ -308,14 +308,9 @@ class FxTextBox extends TextBox {
 	 *  if the text does not really changed. */
 	public void setText(String text, Backend backend) {
 		if(text != null && text.length() > 0) {
-			if (textData != text || !textData.equals(text)) {
+			if (!text.equals(textData)) {
 				this.textData = text ;
 				layoutLines(text);
-			}
-			else {
-				this.textData = null ;
-				this.text = null ;
-				this.bounds = new BoundingBox(0, 0, 0, 0);
 			}
 		}
 	}
